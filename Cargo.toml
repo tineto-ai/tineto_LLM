@@ -1,0 +1,11 @@
+[package]
+name = "tineto_llm"
+version = "0.1.0"
+edition = "2021"
+default-run = "tineto_llm"
+authors = ["Stanislav Danilov <altmirstas@gmail.com>"]
+license = "MIT"
+description = "Backprop-Free Continual Learning via Equilibrium Propagation, k-WTA Routing, and Semi-Implicit EWC"
+
+[dependencies]
+# используется только std
