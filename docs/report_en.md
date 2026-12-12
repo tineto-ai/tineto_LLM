@@ -7,7 +7,7 @@
 ---
 
 ## Abstract
-Standard deep neural networks rely on global Backpropagation (BP) over static i.i.d. datasets, leading to $O(L)$ activation memory overhead (**where $L$ is the number of layers**) and **potentially causing** catastrophic forgetting under non-stationary data streams **due to weight overwriting, unless special measures (EWC, replay, etc.) are applied**. We present a local continual-learning architecture combining **Equilibrium Propagation (EP)**, **k-Winner-Take-All (k-WTA)** sparse routing, and **semi-implicit (IMEX) synaptic stiffness consolidation**. We establish sufficient conditions for gradient preservation under the non-differentiable $\text{TopK}_k$ operator via piecewise-smooth cone invariance, **and verify a resolvent-based switching-radius predictor against a 200-seed Monte Carlo sweep ($r = 0.7226$)**. On non-stationary streaming code benchmarks, the combined model achieves **27.0% / 20.0%** frozen retention accuracy without BP, outperforming standalone EP (**17.0% / 10.0%**) and unconstrained local baselines (**11.0% / 5.0%**).
+Standard deep neural networks rely on global Backpropagation (BP) over static i.i.d. datasets, leading to $O(L)$ activation memory overhead (where $L$ is the number of layers) and potentially causing catastrophic forgetting under non-stationary data streams due to weight overwriting without explicit protection mechanisms. We present a local continual-learning architecture combining **Equilibrium Propagation (EP)**, **k-Winner-Take-All (k-WTA)** sparse routing, and **semi-implicit (IMEX) synaptic stiffness consolidation**. We establish sufficient conditions for gradient preservation under the non-differentiable $\text{TopK}_k$ operator via piecewise-smooth cone invariance, and verify a resolvent-based switching-radius predictor against a 200-seed Monte Carlo sweep ($r = 0.7226$). On non-stationary streaming code benchmarks, the combined model achieves **27.0% / 20.0%** frozen retention accuracy without BP, outperforming standalone EP (**17.0% / 10.0%**) and unconstrained local baselines (**11.0% / 5.0%**). Furthermore, we scale the framework to a conservative **Equilibrium Transformer** ($L \in \{2, 4\}$, $D = 96$, $4$ heads) combining causal Hopfield attention with symmetric residual coupling, where three-phase Centered EP ($\pm\beta$) achieves **$\cos = +1.0000$** gradient alignment with exact Adjoint BP across all 4 layers without equilibrium vanishing.
 
 ---
 
@@ -70,6 +70,12 @@ Evaluated with frozen weights (`eval_frozen`, Top-1 next-character accuracy):
 | **2. EP Only** | `17.0%` | `10.0%` | 0 | 0% | Eliminates target leakage via contrastive phases |
 | **3. Sparse k-WTA Only** | `23.0%` | `18.0%` | 0 | 0% | Isolates active subspaces (`25%` capacity) |
 | **4. EP + k-WTA + IMEX EWC (Core)** | **`27.0%`** | **`20.0%`** | **1.0** | **54%** | Full synergy: contrastive + sparse + elastic memory |
+
+### 2.4 Scaling to Equilibrium Transformer (`ep_transformer`)
+To test scalability beyond 2-layer MLPs, we implemented a conservative transformer block ($D = 96$, $4$ heads, $\text{FFN} = 384$, $k = 96$) combining causal Log-Sum-Exp Hopfield attention with symmetric residual coupling $\frac{1}{2}\|s_{l+1} - s_l\|_2^2$:
+
+* **Exact Gradient Alignment ($L \in \{2, 4\}$):** At equilibrium ($\beta = 0.002$), three-phase **Centered EP** ($\pm\beta$) matches exact Adjoint Backpropagation across $W_{qk}$, $W_v$, and $W_{\text{ffn}}$ with cosine similarity **`+0.9983..+0.9999`** ($L=2$) and **`+1.0000`** across all layers $l \in \{0..3\}$ ($L=4$).
+* **Training & ODE Conditioning:** For $L=2$, EP tracks BP Cross-Entropy loss closely (`4.2132 -> 1.7974`). For $L=4$, symmetric residual coupling prevents equilibrium gradient vanishing, while the $O(L^2)$ condition number of the coupled layer chain induces transient ODE oscillations under coarse relaxation step sizes.
 
 ---
 
