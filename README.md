@@ -95,6 +95,16 @@ cargo run --release
 * **Строгая нижняя граница \(\beta_{\text{emp}} \ge \beta_{\text{bound}}\):** 182 / 185 (98.4%)
 * **Корреляция резольвентного предиктора:** \(r = 0.7226\) (против \(0.4207\) у эвристики)
 
+### Масштабирование на архитектуру Transformer (`ep_transformer`)
+
+Конфигурация: `D=96`, `HEADS=4`, `FFN=384` (`k-WTA`, $k=96$), каузальный **Hopfield Attention**, симметричная Residual-энергия, **Centered EP ($\pm\beta$)**. Запуск: `cargo run --release --bin ep_transformer`.
+
+| Глубина | $\cos(\nabla_{W_{\text{qk}}}\mathcal{L}_{\text{EP}}, \text{BP})$ | $\cos(\nabla_{W_v}\mathcal{L}_{\text{EP}}, \text{BP})$ | $\cos(\nabla_{W_{\text{ffn}}}\mathcal{L}_{\text{EP}}, \text{BP})$ | Итог обучения |
+| :---: | :---: | :---: | :---: | :--- |
+| **`L = 2`** | `+0.9997..+0.9999` | `+0.9998..+0.9999` | `+0.9983..+0.9998` | `Loss` снижается с `4.21` до `1.80` синхронно с BP |
+| **`L = 4`** | **`+1.0000`** (все слои) | **`+1.0000`** (все слои) | **`+1.0000`** (все слои) | В равновесии затухания нет; при 45 шагах ОДУ видны осцилляции ($O(L^2)$ обусловленность) |
+
+
 ---
 
 ## Структура репозитория
@@ -107,7 +117,8 @@ tineto_LLM/
 ├── src/
 │   ├── main.rs                # REPL-агент (EP + k-WTA + IMEX EWC)
 │   └── bin/
-│       └── kwta_ep_proof.rs   # falsification test: O(beta) сходимость и beta_crit
+│       ├── kwta_ep_proof.rs   # falsification test: O(beta) сходимость и beta_crit
+│       └── ep_transformer.rs  # Equilibrium Transformer (Hopfield Attention + k-WTA)
 └── docs/
     ├── report_ru.md           # полный отчёт (русский)
     └── report_en.md           # полный отчёт (английский)
