@@ -66,6 +66,19 @@ cargo run --release
 
 ---
 
+### Запуск исследовательских бенчмарков
+
+Помимо основного REPL-агента, в репозитории доступны два автономных теста:
+
+* **Верификация $O(\beta)$ сходимости и порога $\beta_{\text{crit}}$ (200 seeds):**
+  ```bash
+  cargo run --release --bin kwta_ep_proof
+  ```
+* **Сравнение Centered EP и Adjoint Backprop в Equilibrium Transformer ($L=2..4$):**
+  ```bash
+  cargo run --release --bin ep_transformer
+  ```
+
 ## Результаты
 
 ### Continual streaming ablation (\(D=64\), \(\text{HIDDEN}=192\), \(A \to B \to A\))
