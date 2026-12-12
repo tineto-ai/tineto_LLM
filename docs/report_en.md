@@ -77,6 +77,12 @@ To test scalability beyond 2-layer MLPs, we implemented a conservative transform
 * **Exact Gradient Alignment ($L \in \{2, 4\}$):** At equilibrium ($\beta = 0.002$), three-phase **Centered EP** ($\pm\beta$) matches exact Adjoint Backpropagation across $W_{qk}$, $W_v$, and $W_{\text{ffn}}$ with cosine similarity **`+0.9983..+0.9999`** ($L=2$) and **`+1.0000`** across all layers $l \in \{0..3\}$ ($L=4$).
 * **Training & ODE Conditioning:** For $L=2$, EP tracks BP Cross-Entropy loss closely (`4.2132 -> 1.7974`). For $L=4$, symmetric residual coupling prevents equilibrium gradient vanishing, while the $O(L^2)$ condition number of the coupled layer chain induces transient ODE oscillations under coarse relaxation step sizes.
 
+### 2.5 Engineering Prototype: 1.58-Bit Continual Learning Transformer (`ternary_llm`)
+To validate `k-WTA` routing and `IMEX EWC` on practical language modeling tasks, we implemented **Tineto-1.58b**, a standalone 4-layer pure-Rust (`std`) transformer ($D = 128$, $4$ heads, $\text{FFN} = 384$, $k = 96$, $\approx 698\text{K}$ parameters) featuring ternary `BitLinear` weights $\{-1, 0, +1\}$, RoPE, RMSNorm, and a built-in Unicode BPE tokenizer:
+
+* **Dual Sparsity & CPU Throughput:** Under Annealed QAT, `25.7%` of `BitLinear` weights quantize to `0`, which combined with `25%` `k-WTA` activation reduces FFN compute density below `19%` while sustaining `530–670` tokens/s on CPU.
+* **Zero-Forgetting Online Adaptation:** When adapting from Domain A to a new code snippet (Domain B, 50 steps with $\lambda_{\text{EWC}} = 12.0$), Domain B loss drops to `2.9294` while Domain A retention improves slightly (`4.2467 -> 4.2370`). In interactive dialog mode (`/chat_init`), the model converges to `Loss = 0.9904` ($\text{PPL} = 2.69$) and supports live fact acquisition via `/learn`.
+
 ---
 
 ## 3. Limitations & Future Work
